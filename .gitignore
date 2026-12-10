@@ -1,0 +1,7 @@
+.tools/
+.ssh/
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/tfplan
+.DS_Store

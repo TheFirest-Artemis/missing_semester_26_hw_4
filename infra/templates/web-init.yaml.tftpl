@@ -1,0 +1,24 @@
+#cloud-config
+write_files:
+  - path: /usr/local/bin/start-web.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      set -eux
+      export DEBIAN_FRONTEND=noninteractive
+      for i in $(seq 1 12); do
+        apt-get update && break
+        sleep 5
+      done
+      apt-get install -y docker.io
+      systemctl enable --now docker
+      for i in $(seq 1 60); do
+        if docker pull "${image}"; then break; fi
+        sleep 5
+      done
+      docker rm -f web || true
+      docker run -d --name web --restart=always -p 8080:8080 \
+        -e INSTANCE_NAME="${instance_name}" \
+        "${image}"
+runcmd:
+  - [bash, /usr/local/bin/start-web.sh]
